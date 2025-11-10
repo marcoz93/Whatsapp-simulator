@@ -1,7 +1,7 @@
 import styled, { keyframes, css } from 'styled-components'
 import { format } from 'date-fns'
 import { Message, Contact } from '../types'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, forwardRef } from 'react'
 
 const fadeIn = keyframes`
   from {
@@ -479,11 +479,11 @@ interface PhonePreviewProps {
   onUpdateMessage: (id: string, updates: Partial<Message>) => void;
 }
 
-const PhonePreview = ({ contact, messages }: PhonePreviewProps) => {
+const PhonePreview = forwardRef<HTMLDivElement, PhonePreviewProps>(({ contact, messages }, ref) => {
   const chatBodyRef = useRef<HTMLDivElement>(null);
   const [webViewUrl, setWebViewUrl] = useState<string | null>(null);
   const [webViewTitle, setWebViewTitle] = useState<string>('');
-  
+
   // Function to handle opening a link
   const handleOpenLink = (url: string, title: string = 'Web View', openInNewTab: boolean = false) => {
     if (openInNewTab || !url.startsWith('http')) {
@@ -692,7 +692,7 @@ const PhonePreview = ({ contact, messages }: PhonePreviewProps) => {
   };
 
   return (
-    <PhoneFrame>
+    <PhoneFrame ref={ref}>
       <PhoneScreen>
         <ChatHeader>
           <BackButton>
@@ -753,6 +753,8 @@ const PhonePreview = ({ contact, messages }: PhonePreviewProps) => {
       </PhoneScreen>
     </PhoneFrame>
   );
-};
+});
+
+PhonePreview.displayName = 'PhonePreview';
 
 export default PhonePreview;

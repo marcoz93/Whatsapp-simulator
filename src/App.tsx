@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import PhonePreview from './components/PhonePreview'
 import ControlPanel from './components/ControlPanel'
+import RecordVideoButton from './components/RecordVideoButton'
 import { Message, Contact, ConversationStep, MessageType } from './types'
 import SaveConversationModal from './components/SaveConversationModal';
 import { conversationStorage, SavedConversation } from './services/conversationStorage';
@@ -200,6 +201,9 @@ function App() {
 
   // Add a ref to track if an operation is in progress
   const isProcessingRef = useRef(false);
+
+  // Ref for PhonePreview component (for video recording)
+  const phonePreviewRef = useRef<HTMLDivElement>(null);
 
   // Load saved conversations on mount
   useEffect(() => {
@@ -748,7 +752,8 @@ function App() {
   return (
     <AppContainer>
       <PreviewSection>
-        <PhonePreview 
+        <PhonePreview
+          ref={phonePreviewRef}
           contact={contact}
           messages={messages}
           onUpdateMessage={updateMessage}
@@ -804,12 +809,22 @@ function App() {
         onClick={handlePlayConversation}
         title={isPlayingConversation ? "Pause conversation" : "Start/Resume conversation"}
       >
-        <img 
-          src={isPlayingConversation ? "/pause-icon.svg" : "/play-icon.svg"} 
-          alt={isPlayingConversation ? "Pause" : "Play"} 
+        <img
+          src={isPlayingConversation ? "/pause-icon.svg" : "/play-icon.svg"}
+          alt={isPlayingConversation ? "Pause" : "Play"}
         />
       </PlayPauseButton>
-      
+
+      {/* Video recording button */}
+      <RecordVideoButton
+        phonePreviewRef={phonePreviewRef}
+        isPlayingConversation={isPlayingConversation}
+        conversationQueue={savedConversation.length > 0 ? savedConversation : conversationQueue}
+        currentStepIndex={currentStepIndex}
+        onStartPlayback={handlePlayConversation}
+        onStopPlayback={() => setIsPlayingConversation(false)}
+      />
+
       <ManualControls>
         <ArrowButton 
           onClick={handlePreviousStep}
